@@ -10,7 +10,7 @@ Whenever my friends and I get together, music is a big part of it. Usually, whoe
 
 Everyone submits a few songs and takes turns rating the other submissions without seeing who picked them. The program uses those ratings to find the group's favorite songs and genres, then puts together a playlist that gives each friend some representation.
 
-I'm starting with a terminal program on one shared computer. People will enter songs manually, and the program will save the final track list to a file. Connecting it to Spotify, suggesting similar songs, and letting people join from their phones are things I want to add later.
+V1 is a working terminal program on one shared computer. People enter songs manually, vote, and save the final track list to a file. Sessions save automatically and can be loaded later. Connecting it to Spotify, suggesting similar songs, and letting people join from their phones are things I want to add later.
 
 ## MVP scope
 
@@ -22,7 +22,7 @@ I'm starting with a terminal program on one shared computer. People will enter s
 - Save sessions locally as JSON using Gson.
 - Display final results and export the selected songs as a local playlist track list.
 
-The rating scale, submission limit, tie-breaking, treatment of unrated songs, and exact balancing rule will be defined during implementation. Participants take turns on a shared computer; anonymous voting hides names in the interface.
+Ratings use a 1-5 scale. The host chooses a submission limit of 1-10 songs per person. Voting locks submissions and excludes a person's own songs. Results wait until all other songs have been rated. Ties are alphabetical by title and artist. When space allows, each person gets their highest-rated song included before remaining slots are filled by overall score. See [the V1 guide](docs/v1-guide.md) for details and limits. Participants take turns on a shared computer; anonymous voting hides names in the interface, but files and scrollback are not private.
 
 ## Future plans
 
@@ -44,8 +44,9 @@ The rating scale, submission limit, tie-breaking, treatment of unrated songs, an
 ## Repository structure
 
 ```text
-src/        Java application source (to be written)
-tests/      Planned checks and future test code
+src/        Main.java, Session.java, and SessionStore.java
+tests/      Executable regression checks
+lib/        Gson 2.14.0 JAR and dependency notes
 docs/       Design document, matrix PDF, diagram image and editable source
 data/       Local saved sessions
 exports/    Generated playlist track lists
@@ -80,4 +81,24 @@ Each milestone should end in a meaningful commit. Test each feature as it is imp
 
 ## Development setup
 
-There is no runnable application yet. Open this folder in VS Code. The selected JDK version, Gson dependency setup, and run instructions will be documented as the application is developed.
+Requires a JDK version 21 or newer. The included Gson JAR means no package manager is needed. Open this folder in VS Code with the Extension Pack for Java installed, or launch from a terminal.
+
+**Ubuntu / WSL / macOS:**
+
+```bash
+bash run.sh
+```
+
+**Windows PowerShell:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+The scripts compile to `out/` before launching and use the correct classpath separator for each platform. They run from the project directory so saved sessions stay in `data/` and playlists in `exports/`. Do not run the Ubuntu command in PowerShell.
+
+**Tests:** `bash run.sh --test` in Ubuntu, or `powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test` in PowerShell. The test runner covers validation, limits, ratings, averages, fair selection, JSON round trips, malformed files, and exports.
+
+This V1 was checked on Windows with Java 25 using Java 21 compilation targets, including a full create/submit/vote/export/reload session. The Ubuntu script is provided but has not been executed in WSL in this environment.
+
+This is a reviewable starter implementation; the milestone list above is a plan, not a claim of separate completed development commits. Read [the walkthrough](docs/v1-guide.md) and understand the code before using it for coursework.
