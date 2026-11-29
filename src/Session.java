@@ -8,9 +8,11 @@ public class Session {
     List<String> participants = new ArrayList<>();
     List<Song> songs = new ArrayList<>();
     boolean votingStarted;
+    PlaylistCurator.Plan curatedPlan;
 
     static class Song {
         String title, artist, genre, owner;
+        String spotifyId, spotifyUrl, imageUrl, album, genreSource;
         Map<String, Integer> ratings = new LinkedHashMap<>();
         double average() {
             return ratings.values().stream().mapToInt(Integer::intValue).average().orElse(0);
@@ -113,6 +115,7 @@ public class Session {
     Map<String, Double> genreScores() {
         Map<String, DoubleSummaryStatistics> totals = new TreeMap<>();
         for (Song song : songs)
+            if (!song.genre.equals("unclassified"))
             totals.computeIfAbsent(song.genre, g -> new DoubleSummaryStatistics()).accept(song.average());
         Map<String, Double> result = new LinkedHashMap<>();
         totals.entrySet().stream()
@@ -124,6 +127,7 @@ public class Session {
 
     /** Validate loaded JSON instead of trusting its fields or stored scores. */
     void validate() {
+        if (curatedPlan != null && !PlaylistCurator.safe(curatedPlan)) curatedPlan = null;
         require(id != null && id.matches("[a-f0-9-]{36}"), "Invalid session ID.");
         Session checked = new Session(event, submissionLimit);
         require(participants != null && songs != null, "Missing session data.");
@@ -131,6 +135,13 @@ public class Session {
         for (Song s : songs) {
             require(s != null && s.ratings != null, "Invalid song data.");
             checked.addSong(s.owner, s.title, s.artist, s.genre);
+            if (s.spotifyId != null) {
+                require(s.spotifyId.matches("[A-Za-z0-9]{22}"), "Invalid Spotify track ID.");
+                require(("https://open.spotify.com/track/" + s.spotifyId).equals(s.spotifyUrl),
+                        "Invalid Spotify track link.");
+            } else require(s.spotifyUrl == null, "Missing Spotify track ID.");
+            require(s.imageUrl == null || s.imageUrl.matches("https://i\\.scdn\\.co/image/[A-Za-z0-9]+"),
+                    "Invalid album artwork URL.");
         }
         if (votingStarted) checked.startVoting();
         for (int i = 0; i < songs.size(); i++)
