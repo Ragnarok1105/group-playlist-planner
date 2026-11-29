@@ -1,5 +1,7 @@
 # Project documentation
 
-Add the completed design document and Eisenhower matrix PDF here. Add the student-created diagram as both an exported PNG/JPG and its editable source (for example, a .drawio file).
+- [Current CLI system diagram](cli-system.svg) shows song entry, voting, curation, and the files the app saves.
+- [Original CLI walkthrough](v1-guide.md) describes the original manual-entry version.
+- [Original interface mockup](CS193_Final.png), [editable drawing](CS193_Final.drawio), and [Eisenhower matrix](eisenhower-matrix.png) record the planning stage.
 
-The required diagram is being created by the student and is not included yet.
+Use the [root README](../README.md) for setup, examples, and tests for the current app.

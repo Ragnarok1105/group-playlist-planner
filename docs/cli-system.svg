@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title description">
+  <title id="title">Group Playlist Curator system diagram</title>
+  <desc id="description">The terminal collects songs, records group votes, and ranks submissions or curates a playlist. Spotify and public genre catalogs supply metadata. Sessions and votes are saved as JSON. Playlists are exported as text.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="#174b57"/>
+    </marker>
+  </defs>
+  <rect width="900" height="380" fill="#f7f2e7"/>
+  <g fill="#153d47" font-family="Arial, sans-serif">
+    <text x="30" y="42" font-size="25" font-weight="bold">Group Playlist Curator</text>
+    <text x="30" y="67" font-size="14">Java terminal app on one shared computer</text>
+  </g>
+  <g fill="#fffcf5" stroke="#49676b">
+    <rect x="30" y="98" width="250" height="104" rx="4"/>
+    <rect x="325" y="98" width="250" height="104" rx="4"/>
+    <rect x="620" y="98" width="250" height="104" rx="4"/>
+    <rect x="30" y="268" width="250" height="82" rx="4"/>
+    <rect x="325" y="268" width="250" height="82" rx="4"/>
+    <rect x="620" y="268" width="250" height="82" rx="4"/>
+  </g>
+  <g fill="none" stroke="#174b57" stroke-width="1.5" marker-end="url(#arrow)">
+    <path d="M280 150H324"/>
+    <path d="M575 150H619"/>
+    <path d="M155 203V267" marker-start="url(#arrow)"/>
+    <path d="M450 203V267"/>
+    <path d="M745 203V267"/>
+    <path d="M250 268V233H443 M457 233H670V203" stroke-dasharray="5 4"/>
+  </g>
+  <g fill="#153d47" font-family="Arial, sans-serif" font-size="14">
+    <text x="46" y="128" font-size="17" font-weight="bold">Create event and add songs</text>
+    <text x="46" y="153">Manual entry or Spotify search</text>
+    <text x="46" y="176">Automatic genres for Spotify picks</text>
+    <text x="341" y="128" font-size="17" font-weight="bold">Take turns voting</text>
+    <text x="341" y="153">Rate other participants’ picks 1–5</text>
+    <text x="341" y="176">Lock submissions at the start of voting</text>
+    <text x="636" y="128" font-size="17" font-weight="bold">Build the playlist</text>
+    <text x="636" y="153">Rank submissions or add discoveries</text>
+    <text x="636" y="176">Use rated artists and genres as seeds</text>
+    <text x="46" y="300" font-weight="bold">Spotify and genre catalogs</text>
+    <text x="46" y="325">Track details, genres, and candidates</text>
+    <text x="341" y="300" font-weight="bold">Session JSON</text>
+    <text x="341" y="325">Saved songs, votes, and candidates</text>
+    <text x="636" y="300" font-weight="bold">Playlist text file</text>
+    <text x="636" y="325">Selected tracks and Spotify links</text>
+  </g>
+</svg>

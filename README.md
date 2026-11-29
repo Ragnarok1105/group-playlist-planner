@@ -8,6 +8,8 @@ When one person controls the music, the playlist reflects their taste. This app 
 
 ## How It Works
 
+![System diagram showing the terminal workflow, catalog providers, JSON storage, and playlist export](docs/cli-system.svg)
+
 1. Create an event, add at least two participants, and choose a submission limit.
 2. Search for a song or artist on Spotify, then pick a numbered result. The app looks up the genre and explains its source. You can also enter a song, artist, and genre manually.
 3. Pass the terminal around. Each person rates the other participants' songs from 1 to 5. The rating screen shows the song and genre without the submitter's name.
