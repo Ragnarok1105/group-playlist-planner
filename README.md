@@ -1,104 +1,71 @@
-# Group Playlist Planner
+# Group Playlist Curator
 
-A Java project for CS 193 that lets friends put together a playlist for a hangout, party, or other event.
+A Java terminal app for groups to submit songs, rate each other's picks, and build a playlist for an event.
 
-## Problem
+## The Problem
 
-Whenever my friends and I get together, music is a big part of it. Usually, whoever has the aux ends up choosing what everyone listens to. I want to give everyone a say and put together a playlist that fits the occasion.
+When one person controls the music, the playlist reflects their taste. This app gives everyone a turn to suggest songs and lets the group's votes guide what makes the final list.
 
-## Solution and current status
+## How It Works
 
-Everyone submits a few songs and takes turns rating the other submissions without seeing who picked them. The program uses those ratings to find the group's favorite songs and genres, then puts together a playlist that gives each friend some representation.
+1. Create an event, add at least two participants, and choose a submission limit.
+2. Search for a song or artist on Spotify, then pick a numbered result. The app looks up the genre and explains its source. You can also enter a song, artist, and genre manually.
+3. Pass the terminal around. Each person rates the other participants' songs from 1 to 5. The rating screen shows the song and genre without the submitter's name.
+4. After all votes are in, open **Results and export**. Choose **Curate with Spotify discoveries** to keep some highly rated submissions and add new tracks from the group's preferred artists and genres. Choose **Rank submitted songs** for a playlist made from the group's picks, including when Spotify is unavailable.
+5. Export the list as a text file under `exports/`. Spotify links appear for catalog tracks. Sessions and discovery candidates save to `data/`, so you can reopen them later.
 
-V1 is a working terminal program on one shared computer. People enter songs manually, vote, and save the final track list to a file. Sessions save automatically and can be loaded later. Connecting it to Spotify, suggesting similar songs, and letting people join from their phones are things I want to add later.
+Curated playlists reserve roughly 30% of requested slots for rated submissions from different people. Discovery uses the strongest artist and genre preferences, deduplicates against submissions, and limits repetition. Each suggestion explains why it was selected and is marked unrated. If there are too few matches, the output shows how many tracks it found.
 
-## MVP scope
+## Setup
 
-- Create an event session and register participants.
-- Accept song titles, artists, genres, and submitter information, with a submission limit.
-- Collect ratings while hiding submitter names during voting and preventing duplicate votes.
-- Calculate average song and genre ratings.
-- Select highly rated songs to produce a balanced playlist with participant representation.
-- Save sessions locally as JSON using Gson.
-- Display final results and export the selected songs as a local playlist track list.
-
-Ratings use a 1-5 scale. The host chooses a submission limit of 1-10 songs per person. Voting locks submissions and excludes a person's own songs. Results wait until all other songs have been rated. Ties are alphabetical by title and artist. When space allows, each person gets their highest-rated song included before remaining slots are filled by overall score. See [the V1 guide](docs/v1-guide.md) for details and limits. Participants take turns on a shared computer; anonymous voting hides names in the interface, but files and scrollback are not private.
-
-## Future plans
-
-- Spotify API integration to import song information and create playlists, after verifying access and supported features.
-- A discovery round for similar-song suggestions.
-- Mobile-web support so friends can participate from their phones.
-- Additional ideas from the Schedule quadrant: event duration and explicit-content preferences, an energy curve, group vetoes, reusable groups, and a results reveal.
-
-## Tech stack
-
-- **Language:** Java.
-- **Interface:** Terminal menu on one shared computer.
-- **Java libraries:** Scanner, ArrayList, HashMap, Comparator, java.nio.file, and java.time.
-- **External library:** Gson for saving and loading JSON files.
-- **Storage:** Local JSON files for sessions, songs, participants, and ratings.
-- **Tools:** JDK, Visual Studio Code, Git, and GitHub.
-- **Data source:** Manually entered songs. Spotify API integration is planned for a future version.
-
-## Repository structure
+Install a **JDK 21 or newer** and verify that `javac -version` works in your terminal. Gson is bundled in `lib/`.
 
 ```text
-src/        Main.java, Session.java, and SessionStore.java
-tests/      Executable regression checks
-lib/        Gson 2.14.0 JAR and dependency notes
-docs/       Design document, matrix PDF, diagram image and editable source
-data/       Local saved sessions
-exports/    Generated playlist track lists
+git clone https://github.com/Ragnarok1105/group-playlist-planner.git
+cd group-playlist-planner
 ```
 
-Generated session and export files are ignored by Git by default.
+For Spotify, copy `.env.example` to `.env` and set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and your two-letter `SPOTIFY_MARKET`. The app can also read an existing settings file using the optional launch argument below. Keep the credentials local.
 
-## Chunked build plan
+Run from this folder in **Windows PowerShell**:
 
-Each milestone should end in a meaningful commit. Test each feature as it is implemented.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1
+```
 
-1. **Set up the project:** Create the GitHub repository, folder structure, VS Code environment, and README.
-2. **Build the menu:** Let the user create an event session and register participants.
-3. **Add song submissions:** Store song titles, artists, genres, and submitters, including a submission limit.
-4. **Implement anonymous rating:** Hide submitter names during voting and prevent duplicate votes.
-5. **Calculate results:** Compute average song and genre ratings.
-6. **Generate a balanced playlist:** Select highly rated songs from the calculated results while representing participants.
-7. **Persistence:** Use Gson to save sessions in JSON format and load saved session data.
-8. **Export the playlist:** Display final results and save the selected songs as a local playlist track list.
+Use `-Config 'C:\path\to\.env'` if the file is elsewhere.
 
-## Design documents
-
-- [Interface mockup draft](docs/CS193_Final.drawio): my editable draw.io file showing the welcome, event setup, song submission, and results screens.
-- The system diagram still needs labeled connections, a clear entry point, and the remaining MVP steps before it is ready for submission.
-- [PNG export](docs/CS193_Final.png) of the same drawing.
-- [Eisenhower matrix image](docs/eisenhower-matrix.png): MVP, future features, library tasks, and features outside the scope.
-- A PDF export of the matrix is still needed for the assignment's PDF submission.
-
-![Eisenhower matrix](docs/eisenhower-matrix.png)
-
-![Interface mockup](docs/CS193_Final.png)
-
-## Development setup
-
-Requires a JDK version 21 or newer. The included Gson JAR means no package manager is needed. Open this folder in VS Code with the Extension Pack for Java installed, or launch from a terminal.
-
-**Ubuntu / WSL / macOS:**
+Run from this folder in **macOS, Linux, or WSL**:
 
 ```bash
 bash run.sh
 ```
 
-**Windows PowerShell:**
+Use `bash run.sh --config /path/to/.env` if the file is elsewhere.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1
-```
+Without credentials, start the same way and use manual entry followed by **Rank submitted songs**. Previously saved discovery results can also be reopened offline. Text exports contain track information and links. Adding the list to a Spotify account is a separate step.
 
-The scripts compile to `out/` before launching and use the correct classpath separator for each platform. They run from the project directory so saved sessions stay in `data/` and playlists in `exports/`. Do not run the Ubuntu command in PowerShell.
+## Example
 
-**Tests:** `bash run.sh --test` in Ubuntu, or `powershell -ExecutionPolicy Bypass -File .\run.ps1 -Test` in PowerShell. The test runner covers validation, limits, ratings, averages, fair selection, JSON round trips, malformed files, and exports.
+Create a two-person event. Submit `Ilahi` in the genre `Bollywood` for one person and `HIM.` in `Punjabi` for the other. Give `Ilahi` a 5 and `HIM.` a 4. The submitted-song ranking prints both in that order with their scores. If Spotify is configured, choose the curated option and request 10 tracks to search for more Bollywood and Punjabi music based on the votes.
 
-This V1 was checked on Windows with Java 25 using Java 21 compilation targets, including a full create/submit/vote/export/reload session. The Ubuntu script is provided but has not been executed in WSL in this environment.
+## Code and Tests
 
-This is a reviewable starter implementation; the milestone list above is a plan, not a claim of separate completed development commits. Read [the walkthrough](docs/v1-guide.md) and understand the code before using it for coursework.
+- `Main.java` reads terminal input and calls the app logic.
+- `Session.java` controls submission limits, voting rules, and ratings. `SessionStore.java` handles JSON saves and text exports.
+- `SpotifySearch.java` retrieves catalog entries. `GenreLookup.java` and its helpers use catalog and artist metadata to label genres. If there is no reliable match, the song is marked unclassified.
+- `PlaylistCurator.java` ranks artist and genre preferences, retrieves candidates, and selects tracks for the requested length.
+
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\run.ps1 -Test` on Windows or `bash run.sh --test` on macOS/Linux. The checks use test catalogs and require no Spotify credentials.
+
+## Roadmap
+
+- [x] CLI MVP with manual song entry, group voting, JSON saves, and text exports.
+- [x] Schedule feature: Spotify catalog search and automatic genre lookup in the terminal.
+- [x] Schedule feature: Discover tracks based on the group's artist and genre ratings.
+- [ ] Add voting on discovered songs.
+- [ ] Create a playlist directly in a Spotify account.
+
+The [original mockup](docs/CS193_Final.png) and [Eisenhower matrix](docs/eisenhower-matrix.png) record the planning stage.
+
+This app is designed for a group sharing one computer. Terminal scrollback and saved files remain readable by people with access to the machine.
