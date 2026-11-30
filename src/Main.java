@@ -8,20 +8,30 @@ public class Main {
     private final Scanner input;
     private final PrintStream output;
     private final SessionStore store;
+    private final SpotifySearch spotify;
     private Session session;
 
-    Main(Scanner input, PrintStream output, Path directory) {
+    Main(Scanner input, PrintStream output, Path directory, SpotifySearch spotify) {
         this.input = input;
         this.output = output;
+        this.spotify = spotify;
         store = new SessionStore(directory.resolve("data"));
     }
 
     public static void main(String[] args) {
-        new Main(new Scanner(System.in), System.out, Path.of("")).run();
+        try {
+            SpotifySearch spotify = SpotifyConfig.load(args);
+            new Main(new Scanner(System.in), System.out, Path.of(""), spotify).run();
+        } catch (IOException | IllegalArgumentException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
     }
 
     void run() {
         output.println("\nGROUP PLAYLIST CURATOR");
+        output.println(spotify.configured() ? "Spotify settings loaded."
+                : "Offline mode. Enter songs manually, or configure Spotify using .env.example.");
         try {
             boolean running = true;
             while (running) {
@@ -123,8 +133,49 @@ public class Main {
         if (owner == null) return;
         long count = session.songs.stream().filter(song -> song.owner.equals(owner)).count();
         Session.require(count < session.submissionLimit, "This participant has reached the submission limit.");
+        if (spotify.configured()) {
+            output.println("1. Search Spotify\n2. Enter manually\n0. Cancel");
+            int method = number("Choice: ", 0, 2);
+            if (method == 0) return;
+            if (method == 1) {
+                submitSpotify(owner);
+                return;
+            }
+        }
         session.addSong(owner, text("Song title: "), text("Artist: "), text("Genre: "));
         saveNewSong();
+    }
+
+    private void submitSpotify(String owner) throws IOException {
+        String query = read("Search by song or artist (Enter to cancel): ");
+        if (query.isEmpty()) return;
+        for (int offset = 0; ; offset += 10) {
+            SpotifySearch.Page page = spotify.search(query, offset);
+            if (page.tracks().isEmpty()) {
+                output.println("No matches on this page. Try another title or artist.");
+                return;
+            }
+            output.println("\nSpotify results, page " + (offset / 10 + 1));
+            for (int i = 0; i < page.tracks().size(); i++) {
+                SpotifySearch.Track track = page.tracks().get(i);
+                output.printf("%d. %s - %s [%s]%n", i + 1, track.title(), track.artist(), track.album());
+            }
+            int next = page.tracks().size() + 1;
+            if (page.more()) output.println(next + ". Next page");
+            int choice = number("Pick a track (0 to cancel): ", 0, page.more() ? next : next - 1);
+            if (choice == 0) return;
+            if (choice == next) continue;
+            SpotifySearch.Track track = page.tracks().get(choice - 1);
+            Session.require(session.songs.stream().noneMatch(song -> track.id().equals(song.spotifyId)),
+                    "This Spotify track has already been submitted.");
+            session.addSong(owner, track.title(), track.artist(), "unclassified");
+            Session.Song song = session.songs.get(session.songs.size() - 1);
+            song.spotifyId = track.id();
+            song.spotifyUrl = track.url();
+            song.album = track.album();
+            saveNewSong();
+            return;
+        }
     }
 
     private void saveNewSong() throws IOException {

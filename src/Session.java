@@ -10,6 +10,7 @@ public class Session {
 
     static class Song {
         String title, artist, genre, owner;
+        String spotifyId, spotifyUrl, imageUrl, album, genreSource;
     }
 
     Session(String event, int limit) {
@@ -63,6 +64,13 @@ public class Session {
         for (Song s : songs) {
             require(s != null, "Invalid song data.");
             checked.addSong(s.owner, s.title, s.artist, s.genre);
+            if (s.spotifyId != null) {
+                require(s.spotifyId.matches("[A-Za-z0-9]{22}"), "Invalid Spotify track ID.");
+                require(("https://open.spotify.com/track/" + s.spotifyId).equals(s.spotifyUrl),
+                        "Invalid Spotify track link.");
+            } else require(s.spotifyUrl == null, "Missing Spotify track ID.");
+            require(s.imageUrl == null || s.imageUrl.matches("https://i\\.scdn\\.co/image/[A-Za-z0-9]+"),
+                    "Invalid album artwork URL.");
         }
     }
 }
