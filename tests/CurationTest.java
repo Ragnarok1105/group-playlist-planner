@@ -71,7 +71,8 @@ public class CurationTest {
         check(selected.stream().filter(p->p.discovery).allMatch(p->!p.reason.isBlank()),"Discovery reasons present");
         check(selected.stream().filter(p->p.song.artist.equals("Top Artist")).count()<=2,"Artist repetition capped");
         int calls=catalog.calls; curator.build(s); check(catalog.calls==calls,"Revisiting results reuses catalog pool");
-        check(PlaylistCurator.select(s,plan,5).equals(selected.subList(0,5)) || PlaylistCurator.select(s,plan,5).size()==5,"Playlist can be resized without new catalog calls");
+        check(PlaylistCurator.select(s,plan,12).size()==12 && catalog.calls==calls,"Playlist can be resized without new catalog calls");
+        try { PlaylistCurator.select(s,plan,9); throw new AssertionError("Invalid length"); } catch(IllegalArgumentException expected){checks++;}
         try { PlaylistCurator.select(s,plan,51); throw new AssertionError("Invalid length"); } catch(IllegalArgumentException expected){checks++;}
         Path temp=Files.createTempDirectory("curation-test-");
         try {
@@ -81,6 +82,12 @@ public class CurationTest {
             String text=Files.readString(SessionStore.exportCurated(restored,10,temp.resolve("exports")));
             check(text.contains("Discovery")&&text.contains("https://open.spotify.com/track/"),"Curated export contains new songs and links");
             check(text.contains("have not been rated"),"Export distinguishes predictions from ratings");
+            restored.curatedPlan.pool.removeIf(pick -> pick.discovery);
+            try {
+                SessionStore.exportCurated(restored,10,temp.resolve("short-export"));
+                throw new AssertionError("Exported fewer than ten tracks");
+            } catch(IllegalArgumentException expected) { checks++; }
+            restored=store.load(file);
             Session malicious=store.load(file); malicious.curatedPlan.pool.get(0).song.imageUrl="javascript:alert(1)"; malicious.validate();
             check(malicious.curatedPlan==null,"Invalid cached links discarded while retaining session");
         } finally { try(var files=Files.walk(temp)){ for(Path p:files.sorted(Comparator.reverseOrder()).toList()) Files.delete(p); } }

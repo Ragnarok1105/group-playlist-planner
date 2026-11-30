@@ -65,6 +65,8 @@ public class SessionStore {
     }
     static Path exportCurated(Session session, int size, Path directory) throws IOException {
         List<PlaylistCurator.Pick> picks = PlaylistCurator.select(session, session.curatedPlan, size);
+        Session.require(picks.size() >= PlaylistCurator.MIN_TRACKS,
+                "A curated export needs at least " + PlaylistCurator.MIN_TRACKS + " eligible tracks.");
         Files.createDirectories(directory);
         StringBuilder output = new StringBuilder(session.event + "\nGroup Playlist Planner - curated track list\n\n");
         int number = 1;

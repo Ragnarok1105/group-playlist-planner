@@ -24,7 +24,7 @@ cd "$(dirname "$0")"
 mkdir -p out
 if "$test_mode"; then
     javac -encoding UTF-8 --release 21 -cp lib/gson-2.14.0.jar -d out src/*.java tests/*.java
-    for check in PlannerTest GenreLookupTest CurationTest TerminalFlowTest; do
+    for check in PlannerTest GenreLookupTest CurationTest TerminalFlowTest SpotifyPlaylistTest; do
         java -ea -cp out:lib/gson-2.14.0.jar "$check"
     done
 else

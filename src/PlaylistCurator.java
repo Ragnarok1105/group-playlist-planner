@@ -6,6 +6,8 @@ import java.util.*;
 
 /** Transparent content-based curation using room ratings and Spotify catalog retrieval. */
 public class PlaylistCurator {
+    static final int MIN_TRACKS = 10;
+    static final int MAX_TRACKS = 50;
     record Preference(String name, double score, int songs) {}
     static class Pick {
         Session.Song song;
@@ -135,7 +137,8 @@ public class PlaylistCurator {
         }
     }
     static List<Pick> select(Session session, Plan plan, int size) {
-        Session.require(size >= 1 && size <= 50, "Choose a playlist length from 1 to 50.");
+        Session.require(size >= MIN_TRACKS && size <= MAX_TRACKS,
+                "Choose a playlist length from " + MIN_TRACKS + " to " + MAX_TRACKS + ".");
         List<Pick> selected = new ArrayList<>();
         Set<String> represented = new HashSet<>();
         int favoriteSlots = Math.max(1, (int) Math.ceil(size * .30));

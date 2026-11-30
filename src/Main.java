@@ -1,10 +1,16 @@
 import java.io.IOException;
 import java.io.PrintStream;
+import java.net.URI;
 import java.nio.file.*;
 import java.util.*;
 
 /** Terminal interface. Domain rules live in Session; file handling in SessionStore. */
 public class Main {
+    @FunctionalInterface
+    interface PlaylistPublisher {
+        URI create(String name, List<PlaylistCurator.Pick> picks) throws IOException;
+    }
+
     private final Scanner input;
     private final PrintStream output;
     private final SessionStore store;
@@ -12,13 +18,20 @@ public class Main {
     private final SpotifySearch spotify;
     private final GenreLookup genres;
     private final PlaylistCurator curator;
+    private final PlaylistPublisher publisher;
     private Session session;
 
     Main(Scanner input, PrintStream output, Path directory, SpotifySearch spotify, GenreLookup genres) {
+        this(input, output, directory, spotify, genres, null);
+    }
+
+    Main(Scanner input, PrintStream output, Path directory, SpotifySearch spotify, GenreLookup genres,
+         PlaylistPublisher publisher) {
         this.input = input;
         this.output = output;
         this.spotify = spotify;
         this.genres = genres;
+        this.publisher = publisher;
         store = new SessionStore(directory.resolve("data"));
         exports = directory.resolve("exports");
         curator = new PlaylistCurator(spotify);
@@ -27,7 +40,8 @@ public class Main {
     public static void main(String[] args) {
         try {
             SpotifySearch spotify = SpotifyConfig.load(args);
-            new Main(new Scanner(System.in), System.out, Path.of(""), spotify, new GenreLookup(spotify)).run();
+            PlaylistPublisher publisher = spotify.configured() ? new SpotifyPlaylist(spotify, System.out)::create : null;
+            new Main(new Scanner(System.in), System.out, Path.of(""), spotify, new GenreLookup(spotify), publisher).run();
         } catch (IOException | IllegalArgumentException e) {
             System.err.println(e.getMessage());
             System.exit(1);
@@ -279,7 +293,13 @@ public class Main {
             output.println("Set up Spotify to discover new songs. Use Rank submitted songs for offline results.");
             return;
         }
-        int count = number("Playlist size (1-50, 0 to cancel): ", 0, 50);
+        int minimum = PlaylistCurator.MIN_TRACKS;
+        int maximum = PlaylistCurator.MAX_TRACKS;
+        int count;
+        do {
+            count = number("Playlist size (" + minimum + "-" + maximum + ", 0 to cancel): ", 0, maximum);
+            if (count > 0 && count < minimum) output.println("Choose at least " + minimum + " tracks.");
+        } while (count > 0 && count < minimum);
         if (count == 0) return;
         boolean refresh = cached && spotify.configured()
                 && read("Search for new suggestions? (yes to search, Enter to reuse): ").equalsIgnoreCase("yes");
@@ -298,6 +318,13 @@ public class Main {
         printPreferences("Top artists", plan.artists);
         printPreferences("Top genres", plan.genres);
         List<PlaylistCurator.Pick> picks = PlaylistCurator.select(session, plan, count);
+        if (picks.size() < minimum) {
+            if (!plan.warning.isBlank()) output.println(plan.warning);
+            output.printf("Only %d eligible tracks found. A curated playlist needs at least %d.%n",
+                    picks.size(), minimum);
+            output.println("Try searching for new suggestions or use Rank submitted songs.");
+            return;
+        }
         output.printf("%nCurated playlist (%d of %d tracks)%n", picks.size(), count);
         for (int i = 0; i < picks.size(); i++) {
             PlaylistCurator.Pick pick = picks.get(i);
@@ -307,9 +334,28 @@ public class Main {
         }
         if (!plan.warning.isBlank()) output.println(plan.warning);
         if (picks.size() < count) output.println("The available matches ran out under the current selection rules.");
-        if (picks.isEmpty()) {
-            output.println("Use Rank submitted songs to see the original entries.");
-        } else if (read("Export this track list? (yes/no): ").equalsIgnoreCase("yes")) {
+        if (publisher != null) {
+            String choice;
+            do {
+                choice = read("Create this playlist in Spotify? (yes/no): ");
+                if (choice.isEmpty() || choice.equalsIgnoreCase("no") || choice.equalsIgnoreCase("n")) {
+                    output.println("Skipped Spotify. You can export the track list below.");
+                    break;
+                }
+                if (choice.equalsIgnoreCase("yes") || choice.equalsIgnoreCase("y")) {
+                    try {
+                        URI link = publisher.create(session.event, picks);
+                        output.println("Playlist saved to the signed-in account.");
+                        output.println("Open in Spotify: " + link);
+                    } catch (IOException e) {
+                        output.println(e.getMessage());
+                    }
+                    break;
+                }
+                output.println("Enter yes or no.");
+            } while (true);
+        }
+        if (read("Export this track list? (yes/no): ").equalsIgnoreCase("yes")) {
             output.println("Exported: " + SessionStore.exportCurated(session, count, exports));
         }
     }

@@ -11,7 +11,7 @@ try {
     & javac -encoding UTF-8 --release 21 -cp 'lib/gson-2.14.0.jar' -d out @sources
     if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
     if ($Test) {
-        foreach ($check in @('PlannerTest', 'GenreLookupTest', 'CurationTest', 'TerminalFlowTest')) {
+        foreach ($check in @('PlannerTest', 'GenreLookupTest', 'CurationTest', 'TerminalFlowTest', 'SpotifyPlaylistTest')) {
             & java -ea -cp 'out;lib/gson-2.14.0.jar' $check
             if ($LASTEXITCODE -ne 0) { throw "Checks failed: $check" }
         }

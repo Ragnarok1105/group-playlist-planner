@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title description">
   <title id="title">Group Playlist Curator system diagram</title>
-  <desc id="description">The terminal collects songs, records group votes, and ranks submissions or curates a playlist. Spotify and public genre catalogs supply metadata. Sessions and votes are saved as JSON. Playlists are exported as text.</desc>
+  <desc id="description">The terminal collects songs, records group votes, and ranks submissions or curates a playlist. Spotify and public genre catalogs supply metadata. Sessions and votes are saved as JSON. The host can approve a private Spotify playlist or export the track list as text.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M0 0L10 5L0 10Z" fill="#174b57"/>
@@ -41,7 +41,8 @@
     <text x="46" y="325">Track details, genres, and candidates</text>
     <text x="341" y="300" font-weight="bold">Session JSON</text>
     <text x="341" y="325">Saved songs, votes, and candidates</text>
-    <text x="636" y="300" font-weight="bold">Playlist text file</text>
-    <text x="636" y="325">Selected tracks and Spotify links</text>
+    <text x="636" y="295" font-weight="bold">Save the playlist</text>
+    <text x="636" y="317">Private Spotify playlist with sign-in</text>
+    <text x="636" y="337">Optional text export with links</text>
   </g>
 </svg>

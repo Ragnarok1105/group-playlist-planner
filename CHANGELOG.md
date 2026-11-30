@@ -1,6 +1,13 @@
 # Changelog
 
-`main` contains V4, the current CLI. The [`cli-stages` branch](https://github.com/Ragnarok1105/group-playlist-planner/commits/cli-stages/) is a walkthrough assembled from the saved versions. Its newer commits record when the snapshots were published.
+`main` contains V5, the current CLI. The [`cli-stages` branch](https://github.com/Ragnarok1105/group-playlist-planner/commits/cli-stages/) contains the V1–V4 walkthrough assembled from the saved versions.
+
+## V5 · Save a curated playlist to Spotify
+
+- Review every proposed track before authorizing Spotify playlist creation.
+- Create a private playlist in the host's account, add the tracks in the reviewed order, and print the Spotify link.
+- Keep the text export available when Spotify creation is skipped or unavailable.
+- Require at least ten eligible tracks for a curated playlist.
 
 ## [V4 · Voting and playlist curation](https://github.com/Ragnarok1105/group-playlist-planner/tree/37793cd3c6fd216203b78bc92a33d99cddd62cc1)
 

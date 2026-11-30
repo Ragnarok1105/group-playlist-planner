@@ -34,6 +34,7 @@ public class SpotifySearch {
         tokenEndpoint = token; apiEndpoint = api;
     }
     boolean configured() { return !clientId.isBlank() && !secret.isBlank(); }
+    String clientId() { return clientId; }
     synchronized Track selected(String id) {
         Session.require(seen.containsKey(id), "Search for this track again before adding it.");
         return seen.get(id);
