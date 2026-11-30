@@ -2,6 +2,8 @@
 
 A Java terminal app for groups to submit songs, rate each other's picks, and build a playlist for an event.
 
+See the [changelog](CHANGELOG.md) for the V1–V4 snapshots and what each version added.
+
 ## The Problem
 
 When one person controls the music, the playlist reflects their taste. This app gives everyone a turn to suggest songs and lets the group's votes guide what makes the final list.
