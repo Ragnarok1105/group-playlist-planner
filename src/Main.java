@@ -9,19 +9,21 @@ public class Main {
     private final PrintStream output;
     private final SessionStore store;
     private final SpotifySearch spotify;
+    private final GenreLookup genres;
     private Session session;
 
-    Main(Scanner input, PrintStream output, Path directory, SpotifySearch spotify) {
+    Main(Scanner input, PrintStream output, Path directory, SpotifySearch spotify, GenreLookup genres) {
         this.input = input;
         this.output = output;
         this.spotify = spotify;
+        this.genres = genres;
         store = new SessionStore(directory.resolve("data"));
     }
 
     public static void main(String[] args) {
         try {
             SpotifySearch spotify = SpotifyConfig.load(args);
-            new Main(new Scanner(System.in), System.out, Path.of(""), spotify).run();
+            new Main(new Scanner(System.in), System.out, Path.of(""), spotify, new GenreLookup(spotify)).run();
         } catch (IOException | IllegalArgumentException e) {
             System.err.println(e.getMessage());
             System.exit(1);
@@ -168,11 +170,15 @@ public class Main {
             SpotifySearch.Track track = page.tracks().get(choice - 1);
             Session.require(session.songs.stream().noneMatch(song -> track.id().equals(song.spotifyId)),
                     "This Spotify track has already been submitted.");
-            session.addSong(owner, track.title(), track.artist(), "unclassified");
+            output.println("Checking genre...");
+            GenreLookup.Match match = genres.resolve(track);
+            session.addSong(owner, track.title(), track.artist(), match.genre());
             Session.Song song = session.songs.get(session.songs.size() - 1);
             song.spotifyId = track.id();
             song.spotifyUrl = track.url();
             song.album = track.album();
+            song.genreSource = match.source();
+            output.printf("Genre: %s (%s)%n", match.genre(), match.detail());
             saveNewSong();
             return;
         }
