@@ -29,7 +29,18 @@ git clone https://github.com/Ragnarok1105/group-playlist-planner.git
 cd group-playlist-planner
 ```
 
-For Spotify, copy `.env.example` to `.env` and set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and your two-letter `SPOTIFY_MARKET`. The app can also read an existing settings file using the optional launch argument below. Keep the credentials local.
+### Enable Spotify search and automatic genre lookup
+
+**Use your own Spotify app credentials.** The `Search Spotify` option appears only when the app loads both a Client ID and a Client Secret.
+
+1. Open your app in the Spotify Developer Dashboard and find its Client ID and Client Secret.
+2. Copy `.env.example` to a new file named `.env` in the project folder next to `run.ps1`.
+3. Fill in `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` with your own values. Set `SPOTIFY_MARKET` to your two-letter market code, such as `US`.
+4. Restart the CLI. When it says `Spotify settings loaded.`, choose **Submit a song**, select a participant, and choose **Search Spotify**. Selecting a result runs the automatic genre lookup.
+
+Keep `.env` on your computer and commit only the blank `.env.example` template. If your `.env` is elsewhere, use the launch options below.
+
+### Run the CLI
 
 Run from this folder in **Windows PowerShell**:
 
